@@ -5,5 +5,5 @@
  * For full license text, see the LICENSE file in the repo root or https://opensource.org/licenses/BSD-3-Clause
  */
 
-export const VERSION = "1.2.0";
+export const VERSION = "2.0.0";
 export const USER_AGENT = `heroku-applink-nodejs/${VERSION}`;
