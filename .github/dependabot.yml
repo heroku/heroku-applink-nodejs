@@ -4,6 +4,9 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    labels:
+      - "skip changelog"
+      - "dependencies"
     groups:
       github-actions:
         update-types:
@@ -14,8 +17,55 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    labels:
+      - "skip changelog"
+      - "dependencies"
     groups:
       nodejs:
         update-types:
           - "minor"
           - "patch"
+
+  # Dependabot only reads this file from the default branch, so the maintenance branch for the previous major is configured here too.
+  # Security updates always target the default branch and aren't covered by these entries.
+  # The v1 branch releases with release-please, which needs conventional commit prefixes.
+  - package-ecosystem: "npm"
+    target-branch: "v1"
+    directory: "/"
+    schedule:
+      interval: "cron"
+      cronjob: "0 11 * * MON,WED"
+    commit-message:
+      prefix: "chore"
+      prefix-development: "chore"
+    groups:
+      production-dependencies:
+        dependency-type: "production"
+        update-types:
+          - "minor"
+          - "patch"
+      dev-dependencies:
+        dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # updating this dependency has caused issues in the past, we should only touch this if there is an update for security purposes
+      - dependency-name: "cloudevents"
+      # updating this dependency has caused issues in the past, we should only touch this if there is an update for security purposes
+      - dependency-name: "jsforce2"
+    labels:
+      - "edit-on-call"
+      - "dependencies"
+
+  - package-ecosystem: "github-actions"
+    target-branch: "v1"
+    directory: "/"
+    schedule:
+      interval: "cron"
+      cronjob: "0 11 * * MON,WED"
+    commit-message:
+      prefix: "chore"
+    labels:
+      - "edit-on-call"
+      - "dependencies"
