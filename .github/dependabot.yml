@@ -1,6 +1,36 @@
 version: 2
 updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    labels:
+      - "skip changelog"
+      - "dependencies"
+    groups:
+      github-actions:
+        update-types:
+          - "minor"
+          - "patch"
+
   - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    labels:
+      - "skip changelog"
+      - "dependencies"
+    groups:
+      nodejs:
+        update-types:
+          - "minor"
+          - "patch"
+
+  # Dependabot only reads this file from the default branch, so the maintenance branch for the previous major is configured here too.
+  # Security updates always target the default branch and aren't covered by these entries.
+  # The v1 branch releases with release-please, which needs conventional commit prefixes.
+  - package-ecosystem: "npm"
+    target-branch: "v1"
     directory: "/"
     schedule:
       interval: "cron"
@@ -27,7 +57,9 @@ updates:
     labels:
       - "edit-on-call"
       - "dependencies"
+
   - package-ecosystem: "github-actions"
+    target-branch: "v1"
     directory: "/"
     schedule:
       interval: "cron"
