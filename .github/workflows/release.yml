@@ -1,47 +1,106 @@
 name: Release
 
 on:
-  push:
-    branches:
-      - main
-      - next
+  workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: write
-  id-token: write
+defaults:
+  run:
+    # Setting an explicit bash shell ensures GitHub Actions enables pipefail mode too, rather
+    # than only error on exit. This is important for UX since this workflow uses pipes. See:
+    # https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions#jobsjob_idstepsshell
+    shell: bash
 
 jobs:
-  release-please:
-    runs-on: pub-hk-ubuntu-24.04-ip
-    outputs:
-      release_created: ${{ steps.release.outputs.release_created }}
-      tag_name: ${{ steps.release.outputs.tag_name }}
-      prerelease: ${{ steps.release.outputs.prerelease }}
-    steps:
-      - uses: googleapis/release-please-action@v5
-        id: release
-        with:
-          target-branch: ${{ github.ref_name }}
-          config-file: ${{ github.ref_name == 'next' && 'release-please-config-next.json' || 'release-please-config.json' }}
-          manifest-file: ${{ github.ref_name == 'next' && '.release-please-manifest-next.json' || '.release-please-manifest.json' }}
-
-  publish:
-    needs: release-please
-    if: ${{ needs.release-please.outputs.release_created }}
+  release:
+    name: Release
+    # Prevent accidentally performing a release from a feature branch. Maintenance branches are named after their major version, like `v1`.
+    if: github.ref_name == github.event.repository.default_branch || startsWith(github.ref_name, 'v')
     runs-on: pub-hk-ubuntu-24.04-ip
     permissions:
       contents: read
+      # Required for npm Trusted Publishing.
       id-token: write
-    env:
-      NPM_DIST_TAG: ${{ needs.release-please.outputs.prerelease == 'true' && 'beta' || 'latest' }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - name: Get token for GH application (Linguist)
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: generate-token
         with:
-          node-version: "22"
+          app-id: ${{ vars.LINGUIST_GH_APP_ID }}
+          private-key: ${{ secrets.LINGUIST_GH_PRIVATE_KEY }}
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ steps.generate-token.outputs.token }}
+
+      - name: Record new version
+        id: new-version
+        run: echo "version=$(grep --max-count=1 --only-matching --perl-regexp '^## \[\K[0-9]+\.[0-9]+\.[0-9]+(?=\])' CHANGELOG.md)" >> "${GITHUB_OUTPUT}"
+
+      - name: Record npm dist-tag
+        id: dist-tag
+        # Releases from a maintenance branch must not move `latest` away from the newest major.
+        # npm rejects dist-tags that parse as a semver range, so `v1` can't be used as a tag.
+        run: |
+          if [[ "${BRANCH}" == "${DEFAULT_BRANCH}" ]]; then
+            echo "tag=latest" >> "${GITHUB_OUTPUT}"
+          else
+            echo "tag=latest-${VERSION%%.*}" >> "${GITHUB_OUTPUT}"
+          fi
+        env:
+          BRANCH: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          VERSION: ${{ steps.new-version.outputs.version }}
+
+      - name: Check GitHub release does not already exist
+        run: |
+          if gh release view "v${VERSION}" --json url --jq '.url'; then
+            echo "Aborting since a GitHub release already exists for ${VERSION}!" >&2
+            echo "If you are sure you want to recreate the release, delete the existing one first." >&2
+            exit 1
+          fi
+        env:
+          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
+          VERSION: ${{ steps.new-version.outputs.version }}
+
+      - name: Extract changelog entry
+        id: changelog-entry
+        # See https://docs.github.com/en/actions/using-workflows/workflow-commands-for-github-actions#multiline-strings
+        run: |
+          CONTENT="$(awk -v heading="## [${VERSION}]" 'index($0, heading) == 1 {flag=1; next} /^## |^\[unreleased\]:/{flag=0} flag' CHANGELOG.md)"
+          if [[ -z "${CONTENT//[[:space:]]/}" ]]; then
+            echo "Aborting since CHANGELOG.md has no entry for ${VERSION}!" >&2
+            exit 1
+          fi
+          {
+            echo 'content<<CHANGELOG_END'
+            echo "${CONTENT}"
+            echo CHANGELOG_END
+          } >> "${GITHUB_OUTPUT}"
+        env:
+          VERSION: ${{ steps.new-version.outputs.version }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
           registry-url: "https://registry.npmjs.org"
-      - run: yarn install
-      - run: yarn build
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The `prepack` script builds the package before it's published.
       - name: Publish to npm
-        run: npm publish --access public --tag "$NPM_DIST_TAG"
+        run: npm publish --access public --tag "${DIST_TAG}"
+        env:
+          DIST_TAG: ${{ steps.dist-tag.outputs.tag }}
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          token: ${{ steps.generate-token.outputs.token }}
+          tag_name: v${{ steps.new-version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          body: ${{ steps.changelog-entry.outputs.content }}
+          # Only releases from the default branch should become the repo's "Latest" release.
+          make_latest: ${{ github.ref_name == github.event.repository.default_branch }}
