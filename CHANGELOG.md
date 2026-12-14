@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.2.0] - 2026-09-29
 
 - Expose `Org.accessTokenExpiration`, the Salesforce access token's expiry as Unix epoch milliseconds, populated from the authorization response of `getAuthorization`. It is `undefined` when the expiration is unknown (e.g. a locally decrypted token).
+- Require Node.js 22 or newer. Node.js 18 and 20 are end-of-life.
+- Update `csv-parse` to 7.x.
+- Remove the unused `whatwg-mimetype` dependency.
 
 ## [1.1.1] - 2026-06-08
 
