@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-14
+
 ### Changed
 
 - Implement version 2.0 of the SDK. This release replaces the previous API and isn't backwards compatible. To stay on 1.x, use a version range like `^1.0.0`.
@@ -89,4 +91,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial
 
-[unreleased]: https://github.com/heroku/heroku-applink-nodejs/compare/v1.2.0...HEAD
+[unreleased]: https://github.com/heroku/heroku-applink-nodejs/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/heroku/heroku-applink-nodejs/releases/tag/v2.0.0
