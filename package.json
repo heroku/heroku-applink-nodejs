@@ -40,7 +40,7 @@
   "author": "heroku",
   "license": "BSD-3-Clause",
   "dependencies": {
-    "@salesforce/core": "^8.26.3",
+    "@salesforce/core": "^9.7.0",
     "csv-parse": "^7.0.0",
     "csv-stringify": "^6.2.3",
     "jsforce": "^3.10.14",
