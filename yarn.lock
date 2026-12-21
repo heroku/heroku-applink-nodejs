@@ -455,9 +455,9 @@
     "@salesforce/ts-types" "^2.0.12"
 
 "@salesforce/ts-sinon@^1.4.19":
-  version "1.4.46"
-  resolved "https://registry.yarnpkg.com/@salesforce/ts-sinon/-/ts-sinon-1.4.46.tgz#0f269ace0e72401eb2612940e7d621cd7c584484"
-  integrity sha512-LZWXf5Pe7dgPkkUJ/elaNmlRrt8Grzp1ua51VQOUaW3lm3lEM1d8ydadxGqe8czBi/JuBM5W9dlhyfZaYzOJPA==
+  version "1.4.47"
+  resolved "https://registry.yarnpkg.com/@salesforce/ts-sinon/-/ts-sinon-1.4.47.tgz#9a44f74d871090efbbee7debcb4f825e94f0ae86"
+  integrity sha512-pq/ofADHu0aHEEHkiGHn9fsXjV10vrGMvg2RRzr/Ut6h6ASYC1DAQu9UfHs0rwceLFEt1oIE8xPNi0tpsI84+g==
   dependencies:
     "@salesforce/ts-types" "^2.0.12"
     sinon "^5.1.1"
@@ -2934,9 +2934,9 @@ prelude-ls@^1.2.1:
   integrity sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g==
 
 prettier@^3.2.5:
-  version "3.10.2"
-  resolved "https://registry.yarnpkg.com/prettier/-/prettier-3.10.2.tgz#b5cecbafb490b54f749723ca735ee3407a5834c9"
-  integrity sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==
+  version "3.10.3"
+  resolved "https://registry.yarnpkg.com/prettier/-/prettier-3.10.3.tgz#8f1122175905f7538bb46dd98520d4c256a97431"
+  integrity sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==
 
 process-nextick-args@~2.0.0:
   version "2.0.1"
@@ -3700,9 +3700,9 @@ which@^2.0.1:
     isexe "^2.0.0"
 
 wiremock@^3.5.4:
-  version "3.13.2"
-  resolved "https://registry.yarnpkg.com/wiremock/-/wiremock-3.13.2.tgz#f1c67e45bad49d16e8f45886ce0e04b317a80e4b"
-  integrity sha512-YkqP6qQhVS45/SjG1sz5rQXQp19NCWkEKygb2OJ5zGKsS5DYZTLYodkH6x5IFG43QtVyeSv1C5oes4Whg31flg==
+  version "3.13.3"
+  resolved "https://registry.yarnpkg.com/wiremock/-/wiremock-3.13.3.tgz#4df7f8e76e71f19c9ed8ee2903f65341839bc215"
+  integrity sha512-DnbzXatz2a9k6Neryas7K0SsDMkBEdB7Woz3sDlPUzWN6L4oNvvGsHQ8kiXj5BR+5z2geu326e57ZV5Z3F+Z/Q==
   dependencies:
     npm-java-runner "^2.0.0"
 
